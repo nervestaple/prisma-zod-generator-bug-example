@@ -1,0 +1,6 @@
+
+.DS_Store
+prisma/generated
+.vscode/
+.npmrc
+node_modules

@@ -1,0 +1,30 @@
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  extensions = [fuzzystrmatch]
+}
+
+generator client {
+  provider        = "prisma-client"
+  previewFeatures = ["postgresqlExtensions", "typedSql"]
+  output          = "generated/prisma"
+  binaryTargets   = ["native", "linux-musl-arm64-openssl-3.0.x", "debian-openssl-3.0.x", "rhel-openssl-3.0.x", "darwin-arm64"]
+}
+
+generator zod {
+  provider = "prisma-zod-generator"
+  output   = "generated/zod"
+}
+
+model Company {
+  id        Int      @id @default(autoincrement())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  name            String
+  parentCompanyId Int?
+  parentCompany   Company?  @relation("CompanyHierarchy", fields: [parentCompanyId], references: [id])
+  childCompanies  Company[] @relation("CompanyHierarchy")
+
+  @@index([name])
+}
